@@ -8,8 +8,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 
-	"__MODULE_PATH__/internal/api"
-	webstatic "__MODULE_PATH__/web"
+	"github.com/dmetrikx/calendario/internal/api"
+	webstatic "github.com/dmetrikx/calendario/web"
 )
 
 // NewRouter builds and returns the application chi router.

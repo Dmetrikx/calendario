@@ -1,4 +1,4 @@
-module __MODULE_PATH__
+module github.com/dmetrikx/calendario
 
 go 1.25.4
 

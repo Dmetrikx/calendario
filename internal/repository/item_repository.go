@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"__MODULE_PATH__/internal/item"
+	"github.com/dmetrikx/calendario/internal/item"
 )
 
 // ItemRepository defines persistence operations for items.

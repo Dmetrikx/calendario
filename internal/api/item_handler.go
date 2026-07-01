@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"__MODULE_PATH__/internal/item"
+	"github.com/dmetrikx/calendario/internal/item"
 )
 
 // ItemHandler holds HTTP handlers for item endpoints.

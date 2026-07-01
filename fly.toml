@@ -3,18 +3,18 @@
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = '__PROJECT_NAME__'
+app = 'calendario'
 primary_region = 'lax'
 
 [build]
 
 [env]
-  DATABASE_PATH = '/data/__PROJECT_NAME__.db'
+  DATABASE_PATH = '/data/calendario.db'
   ENV = 'production'
   PORT = '8080'
 
 [[mounts]]
-  source = '__PROJECT_NAME___data'
+  source = 'calendario_data'
   destination = '/data'
   initial_size = '1gb'
 

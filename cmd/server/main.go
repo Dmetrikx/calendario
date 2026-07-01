@@ -7,12 +7,12 @@ import (
 	"os/signal"
 	"syscall"
 
-	"__MODULE_PATH__/internal/api"
-	"__MODULE_PATH__/internal/config"
-	"__MODULE_PATH__/internal/item"
-	"__MODULE_PATH__/internal/repository"
-	sqlitedb "__MODULE_PATH__/internal/repository/sqlite"
-	"__MODULE_PATH__/internal/server"
+	"github.com/dmetrikx/calendario/internal/api"
+	"github.com/dmetrikx/calendario/internal/config"
+	"github.com/dmetrikx/calendario/internal/item"
+	"github.com/dmetrikx/calendario/internal/repository"
+	sqlitedb "github.com/dmetrikx/calendario/internal/repository/sqlite"
+	"github.com/dmetrikx/calendario/internal/server"
 )
 
 func main() {

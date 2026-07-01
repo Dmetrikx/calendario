@@ -1,4 +1,4 @@
-BINARY := __PROJECT_NAME__
+BINARY := calendario
 
 .PHONY: dev dev-backend dev-frontend build build-backend build-frontend sqlc test clean
 

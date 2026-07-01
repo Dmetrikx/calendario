@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"__MODULE_PATH__/internal/item"
+	"github.com/dmetrikx/calendario/internal/item"
 )
 
 // SQLiteItemRepository implements repository.ItemRepository using sqlc Queries.

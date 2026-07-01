@@ -13,7 +13,7 @@ type Config struct {
 func Load() *Config {
 	return &Config{
 		Port:         getEnv("PORT", "8080"),
-		DatabasePath: getEnv("DATABASE_PATH", "__PROJECT_NAME__.db"),
+		DatabasePath: getEnv("DATABASE_PATH", "calendario.db"),
 		Env:          getEnv("ENV", "development"),
 	}
 }

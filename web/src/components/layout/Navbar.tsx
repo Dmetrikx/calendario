@@ -6,7 +6,7 @@ export default function Navbar() {
     <header className={styles.header}>
       <nav className={styles.nav}>
         <Link to="/" className={styles.brand}>
-          __PROJECT_NAME__
+          calendario
         </Link>
         <div className={styles.links}>
           <NavLink

@@ -159,7 +159,7 @@ See "Adding a New Resource" in README.md for the full walkthrough — the short 
 Environment variables (defaults provided for development):
 ```
 PORT=8080                       # HTTP listen port
-DATABASE_PATH=__PROJECT_NAME__.db   # SQLite file
+DATABASE_PATH=calendario.db   # SQLite file
 ENV=development                 # development or production
 ```
 
