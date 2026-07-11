@@ -15,6 +15,15 @@ export default function PaymentsPage() {
     }
   }
 
+  const dueDate = (iso: string) => {
+    const d = new Date(iso)
+    return {
+      month: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+      day: d.toLocaleDateString('en-US', { day: 'numeric' }),
+      weekday: d.toLocaleDateString('en-US', { weekday: 'short' }),
+    }
+  }
+
   return (
     <div>
       <div className={styles.header}>
@@ -33,16 +42,24 @@ export default function PaymentsPage() {
       <div className={styles.grid}>
         {payments.map(p => {
           const isPaid = p.current_status === 'paid'
+          const due = dueDate(p.next_due_date)
           return (
-            <div key={p.id} className={styles.card}>
+            <div key={p.id} className={`${styles.card} ${isPaid ? styles.cardPaid : styles.cardUnpaid}`}>
               <div className={styles.cardBody}>
                 <div className={styles.cardTop}>
-                  <Link to={`/payments/${p.id}`} className={styles.paymentName}>{p.name}</Link>
+                  <span className={styles.dateChip} aria-hidden="true">
+                    <span className={styles.dateChipMonth}>{due.month}</span>
+                    <span className={styles.dateChipDay}>{due.day}</span>
+                    <span className={styles.dateChipWeekday}>{due.weekday}</span>
+                  </span>
+                  <div className={styles.cardHeadings}>
+                    <Link to={`/payments/${p.id}`} className={styles.paymentName}>{p.name}</Link>
+                    <p className={styles.category}>{p.category} · {p.frequency}</p>
+                  </div>
                   <span className={isPaid ? styles.badgePaid : styles.badgeUnpaid}>
                     {isPaid ? 'Paid' : 'Unpaid'}
                   </span>
                 </div>
-                <p className={styles.category}>{p.category} · {p.frequency}</p>
                 <p className={styles.amount}>{formatCents(p.amount_cents)}</p>
                 <p className={styles.due}>Next due {new Date(p.next_due_date).toLocaleDateString()}</p>
               </div>

@@ -24,9 +24,20 @@
 }
 
 .subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 1.1rem;
   font-weight: 600;
   margin: 24px 0 12px;
+}
+
+.subtitle::before {
+  content: '';
+  width: 4px;
+  height: 1.1rem;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-accent), var(--color-primary));
 }
 
 .error {

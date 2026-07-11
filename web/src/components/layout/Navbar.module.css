@@ -1,5 +1,6 @@
 .header {
-  background: var(--color-surface);
+  background: rgba(33, 16, 22, 0.82);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
   position: sticky;
   top: 0;
@@ -17,10 +18,61 @@
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--color-primary);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
   text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+/* Miniature tear-off calendar page as the logomark. */
+.brandMark {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  padding-bottom: 3px;
+  overflow: hidden;
+}
+
+.brandMark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
+}
+
+.brandMark::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  border-left: 2px solid rgba(247, 233, 238, 0.85);
+  border-right: 2px solid rgba(247, 233, 238, 0.85);
+}
+
+.brandMarkDay {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
 }
 
 .links {
@@ -44,8 +96,8 @@
 }
 
 .active {
-  color: var(--color-text);
-  background: rgba(99, 102, 241, 0.15);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .logoutBtn {

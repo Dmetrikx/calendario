@@ -5,26 +5,37 @@
 }
 
 :root {
-  --color-bg: #0f1117;
-  --color-surface: #1a1d27;
-  --color-border: #2a2d3a;
-  --color-text: #e8eaf0;
-  --color-text-muted: #8b8fa8;
-  --color-primary: #6366f1;
-  --color-primary-hover: #4f52d6;
-  --color-danger: #ef4444;
-  --color-success: #22c55e;
-  --radius: 8px;
+  --color-bg: #14090d;
+  --color-surface: #211016;
+  --color-surface-raised: #2c151d;
+  --color-border: #45222d;
+  --color-text: #f7e9ee;
+  --color-text-muted: #c39aa6;
+  --color-primary: #ff4d8d;
+  --color-primary-hover: #e63074;
+  --color-accent: #b91c4b;
+  --color-danger: #ff5c72;
+  --color-success: #34d399;
+  --color-primary-soft: rgba(255, 77, 141, 0.15);
+  --radius: 10px;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
 }
 
 body {
   font-family: var(--font-sans);
-  background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.5;
   min-height: 100vh;
+  /* Calendar-grid backdrop: faint ruled columns/rows over a warm wine wash. */
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(185, 28, 75, 0.28), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 77, 141, 0.12), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
 }
 
 a {

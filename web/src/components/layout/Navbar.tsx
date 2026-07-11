@@ -15,6 +15,9 @@ export default function Navbar() {
     <header className={styles.header}>
       <nav className={styles.nav}>
         <Link to="/" className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            <span className={styles.brandMarkDay}>14</span>
+          </span>
           calendario
         </Link>
         <div className={styles.links}>

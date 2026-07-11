@@ -29,12 +29,37 @@
 }
 
 .card {
+  position: relative;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.cardUnpaid::before {
+  background: linear-gradient(var(--color-accent), var(--color-primary));
+}
+
+.cardPaid::before {
+  background: var(--color-success);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .cardBody {
@@ -44,10 +69,55 @@
 
 .cardTop {
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cardHeadings {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tear-off calendar page showing the next due date. */
+.dateChip {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
+  width: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  line-height: 1;
+}
+
+.dateChipMonth {
+  width: 100%;
+  padding: 3px 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
+}
+
+.dateChipDay {
+  padding: 4px 0 2px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dateChipWeekday {
+  padding-bottom: 5px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .paymentName {
@@ -83,12 +153,13 @@
 .category {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-  margin-bottom: 8px;
+  margin-top: 2px;
 }
 
 .amount {
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin-bottom: 4px;
 }
 

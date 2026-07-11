@@ -31,8 +31,11 @@ export default function LoginPage() {
   return (
     <div className={styles.wrapper}>
       <form className={styles.card} onSubmit={handleSubmit}>
+        <span className={styles.mark} aria-hidden="true">
+          <span className={styles.markDay}>14</span>
+        </span>
         <h1 className={styles.title}>calendario</h1>
-        <p className={styles.subtitle}>Sign in to view your payments.</p>
+        <p className={styles.subtitle}>Sign in to track your payments.</p>
 
         {error && <p className={styles.error}>{error}</p>}
 
