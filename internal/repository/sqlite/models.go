@@ -5,13 +5,37 @@
 package sqlitedb
 
 import (
+	"database/sql"
 	"time"
 )
 
-type Item struct {
+type Payment struct {
 	ID          string    `db:"id" json:"id"`
 	Name        string    `db:"name" json:"name"`
-	Description string    `db:"description" json:"description"`
+	AmountCents int64     `db:"amount_cents" json:"amount_cents"`
+	Category    string    `db:"category" json:"category"`
+	Frequency   string    `db:"frequency" json:"frequency"`
+	AnchorDate  time.Time `db:"anchor_date" json:"anchor_date"`
+	Notes       string    `db:"notes" json:"notes"`
+	Active      int64     `db:"active" json:"active"`
 	CreatedAt   time.Time `db:"created_at" json:"created_at"`
 	UpdatedAt   time.Time `db:"updated_at" json:"updated_at"`
+}
+
+type PaymentLog struct {
+	ID              string        `db:"id" json:"id"`
+	PaymentID       string        `db:"payment_id" json:"payment_id"`
+	PeriodKey       string        `db:"period_key" json:"period_key"`
+	DueDate         time.Time     `db:"due_date" json:"due_date"`
+	Status          string        `db:"status" json:"status"`
+	AmountPaidCents sql.NullInt64 `db:"amount_paid_cents" json:"amount_paid_cents"`
+	PaidAt          sql.NullTime  `db:"paid_at" json:"paid_at"`
+	CreatedAt       time.Time     `db:"created_at" json:"created_at"`
+	UpdatedAt       time.Time     `db:"updated_at" json:"updated_at"`
+}
+
+type Session struct {
+	ID        string    `db:"id" json:"id"`
+	CreatedAt time.Time `db:"created_at" json:"created_at"`
+	ExpiresAt time.Time `db:"expires_at" json:"expires_at"`
 }

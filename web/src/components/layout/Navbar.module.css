@@ -47,3 +47,19 @@
   color: var(--color-text);
   background: rgba(99, 102, 241, 0.15);
 }
+
+.logoutBtn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+}
+
+.logoutBtn:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.05);
+}

@@ -8,6 +8,8 @@ export class ApiError extends Error {
   }
 }
 
+export const UNAUTHORIZED_EVENT = 'calendario:unauthorized'
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
     headers: { 'Content-Type': 'application/json', ...init?.headers },
@@ -15,6 +17,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
 
   if (!res.ok) {
+    if (res.status === 401) {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+    }
     const body = await res.json().catch(() => ({ error: res.statusText }))
     throw new ApiError(res.status, body.error ?? res.statusText)
   }

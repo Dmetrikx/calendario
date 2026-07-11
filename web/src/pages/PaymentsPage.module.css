@@ -4,51 +4,12 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .title {
   font-size: 1.5rem;
   font-weight: 700;
-}
-
-.createForm {
-  display: flex;
-  gap: 8px;
-}
-
-.input {
-  padding: 8px 14px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text);
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--color-primary);
-}
-
-.btn {
-  padding: 8px 16px;
-  background: var(--color-primary);
-  border: none;
-  border-radius: var(--radius);
-  color: #fff;
-  font-size: 0.9rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .error {
@@ -81,19 +42,57 @@
   flex: 1;
 }
 
-.itemName {
-  font-size: 1rem;
-  font-weight: 600;
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
-.itemDescription {
-  font-size: 0.85rem;
+.paymentName {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.paymentName:hover {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.badgePaid, .badgeUnpaid {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badgePaid {
+  color: var(--color-success);
+  background: rgba(34, 197, 94, 0.15);
+}
+
+.badgeUnpaid {
+  color: var(--color-danger);
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.category {
+  font-size: 0.8rem;
   color: var(--color-text-muted);
   margin-bottom: 8px;
 }
 
-.itemDate {
+.amount {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.due {
   font-size: 0.75rem;
   color: var(--color-text-muted);
 }
@@ -102,7 +101,23 @@
   padding: 8px 16px;
   border-top: 1px solid var(--color-border);
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.toggleBtn {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+}
+
+.toggleBtn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .deleteBtn {

@@ -8,8 +8,9 @@ import (
 	"syscall"
 
 	"github.com/dmetrikx/calendario/internal/api"
+	"github.com/dmetrikx/calendario/internal/auth"
 	"github.com/dmetrikx/calendario/internal/config"
-	"github.com/dmetrikx/calendario/internal/item"
+	"github.com/dmetrikx/calendario/internal/payment"
 	"github.com/dmetrikx/calendario/internal/repository"
 	sqlitedb "github.com/dmetrikx/calendario/internal/repository/sqlite"
 	"github.com/dmetrikx/calendario/internal/server"
@@ -37,12 +38,16 @@ func main() {
 	}
 
 	// ── Repositories & Services ───────────────────────────────────────────────
-	itemRepo := sqlitedb.NewItemRepository(db)
-	itemSvc := item.NewService(itemRepo)
-	itemHandler := api.NewItemHandler(itemSvc)
+	sessionRepo := sqlitedb.NewSessionRepository(db)
+	authSvc := auth.NewService(sessionRepo, cfg.AuthUsername, cfg.AuthPasswordHash)
+	authHandler := api.NewAuthHandler(authSvc, cfg.IsDevelopment())
+
+	paymentRepo := sqlitedb.NewPaymentRepository(db)
+	paymentSvc := payment.NewService(paymentRepo)
+	paymentHandler := api.NewPaymentHandler(paymentSvc)
 
 	// ── HTTP Server ───────────────────────────────────────────────────────────
-	router := server.NewRouter(itemHandler)
+	router := server.NewRouter(authHandler, authSvc, paymentHandler)
 	srv := server.New(":"+cfg.Port, router)
 
 	// Graceful shutdown on SIGINT / SIGTERM

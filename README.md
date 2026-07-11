@@ -1,8 +1,6 @@
 # calendario
 
-> New here? See [TEMPLATE.md](./TEMPLATE.md) for how to bootstrap a project from this template before reading the rest of this file.
-
-A Go + React starter with a working example resource (`items`) wired end-to-end: SQLite persistence, a REST API, and a frontend page — plus Docker, CI, and Fly.io deploy already set up.
+A personal dashboard for tracking recurring payments — credit cards, car payments, student loans, subscriptions, and anything else that bills you on a schedule. Single-user login, SQLite persistence, and deploys to Fly.io so you can check it from any device.
 
 ## Stack
 
@@ -54,20 +52,23 @@ The Vite dev server proxies `/api/*` to the Go server, so the frontend just call
 ```
 calendario/
 ├── cmd/
-│   └── server/main.go          # Entry point — wires all dependencies
+│   ├── server/main.go          # Entry point — wires all dependencies
+│   └── hashpw/main.go          # CLI to bcrypt-hash a password for AUTH_PASSWORD_HASH
 │
 ├── internal/
-│   ├── api/                    # HTTP handlers (item_handler.go)
-│   ├── config/                 # Env-based config (PORT, DATABASE_PATH, ENV)
-│   ├── item/                   # Example domain: types + Service
+│   ├── api/                    # HTTP handlers (auth_handler.go, auth_middleware.go, payment_handler.go)
+│   ├── auth/                   # Single-user login + session service
+│   ├── config/                 # Env-based config (PORT, DATABASE_PATH, ENV, AUTH_*)
+│   ├── payment/                # Payment domain: types + frequency math + Service
 │   ├── repository/
 │   │   ├── db.go               # Open DB + run schema migrations
-│   │   ├── item_repository.go  # ItemRepository interface
+│   │   ├── payment_repository.go   # PaymentRepository interface
+│   │   ├── session_repository.go   # SessionRepository interface
 │   │   └── sqlite/
 │   │       ├── schema.sql      # Source-of-truth DDL (edit this, then run sqlc)
 │   │       ├── queries/        # SQL input for sqlc
-│   │       │   └── items.sql
-│   │       ├── item_repository.go   # SQLite implementation
+│   │       ├── payment_repository.go   # SQLite implementation
+│   │       ├── session_repository.go   # SQLite implementation
 │   │       └── *.sql.go        # sqlc-generated (do not edit)
 │   └── server/
 │       ├── router.go           # chi router + all route definitions
@@ -75,11 +76,12 @@ calendario/
 │
 ├── web/                        # React + TypeScript frontend
 │   └── src/
-│       ├── api/                # Typed API wrappers (client.ts, items.ts)
-│       ├── types/               # Shared TypeScript types (item.ts)
-│       ├── pages/               # ItemsPage
-│       ├── components/          # UI components (layout/)
-│       └── hooks/                # useItems
+│       ├── api/                # Typed API wrappers (client.ts, auth.ts, payments.ts)
+│       ├── types/               # Shared TypeScript types (payment.ts)
+│       ├── context/              # AuthContext (session state)
+│       ├── pages/               # LoginPage, PaymentsPage, PaymentDetailPage
+│       ├── components/          # UI components (layout/, auth/, payments/)
+│       └── hooks/                # usePayments, usePaymentHistory
 │
 ├── sqlc.yaml                   # sqlc configuration
 ├── Makefile
@@ -115,22 +117,50 @@ The server reads configuration from environment variables. All have sensible def
 | `PORT` | `8080` | HTTP listen port |
 | `DATABASE_PATH` | `calendario.db` | SQLite file path |
 | `ENV` | `development` | `development` or `production` |
+| `AUTH_USERNAME` | `admin` | The single login username |
+| `AUTH_PASSWORD_HASH` | *(none)* | bcrypt hash of the login password — required, login always fails if unset. Generate with `go run ./cmd/hashpw 'your-password'` |
+
+There is no signup flow — this app has exactly one user, configured entirely through these two variables.
+
+### Local setup with `.env`
+
+For local development, copy `.env.example` to `.env`, generate a password hash, and paste it in:
+
+```bash
+cp .env.example .env
+go run ./cmd/hashpw 'your-password'   # copy the printed hash into .env as AUTH_PASSWORD_HASH
+```
+
+Then edit `.env` to set `AUTH_USERNAME` and paste the hash. `.env` is gitignored and loaded automatically by `config.Load()` on startup — no shell exports needed. Real environment variables (shell exports, Fly secrets) always take precedence over `.env`, so this has no effect in production.
 
 ---
 
 ## API Reference
 
-All endpoints are under `/api`.
+All endpoints are under `/api`. Every route except `POST /api/auth/login` and `GET /health` requires a valid session cookie.
 
-### Items
+### Auth
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/items` | List all items |
-| `POST` | `/api/items` | Create an item `{ name, description }` |
-| `GET` | `/api/items/:id` | Get a single item |
-| `PUT` | `/api/items/:id` | Update an item `{ name, description }` |
-| `DELETE` | `/api/items/:id` | Delete an item |
+| `POST` | `/api/auth/login` | Log in `{ username, password }` — sets an httpOnly session cookie |
+| `POST` | `/api/auth/logout` | Clear the current session |
+| `GET` | `/api/auth/me` | Return the logged-in username, or `401` |
+
+### Payments
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/payments` | List all payments with computed current/next period status |
+| `POST` | `/api/payments` | Create a payment `{ name, amount_cents, category, frequency, anchor_date, notes }` |
+| `GET` | `/api/payments/:id` | Get a single payment |
+| `PUT` | `/api/payments/:id` | Update a payment |
+| `DELETE` | `/api/payments/:id` | Delete a payment |
+| `GET` | `/api/payments/:id/logs?periods=12` | Payment history (most recent first) |
+| `POST` | `/api/payments/:id/logs/:periodKey/paid` | Mark a period paid `{ amount_paid_cents? }` |
+| `POST` | `/api/payments/:id/logs/:periodKey/unpaid` | Mark a period unpaid |
+
+`frequency` is one of `weekly`, `biweekly`, `monthly`, `quarterly`, `annual`. `periodKey` must be a real occurrence of that payment's frequency (e.g. `2026-07` for monthly, `2026-Q3` for quarterly, `2026-07-04` for weekly/biweekly) — arbitrary strings are rejected.
 
 ### Health
 
@@ -145,22 +175,26 @@ GET /health  →  200 "ok"
 The schema is defined in `internal/repository/sqlite/schema.sql`. The application applies it automatically on startup — there is no separate migration step during development.
 
 ```sql
-items (id, name, description, created_at, updated_at)
+payments (id, name, amount_cents, category, frequency, anchor_date, notes, active, created_at, updated_at)
+payment_logs (id, payment_id, period_key, due_date, status, amount_paid_cents, paid_at, created_at, updated_at)
+sessions (id, created_at, expires_at)
 ```
+
+`payments` holds the recurring definition; `payment_logs` holds per-period paid/unpaid status, keyed by `(payment_id, period_key)`. A missing log row means "unpaid" — rows are only created once you mark a period.
 
 ---
 
 ## Adding a New Resource
 
-The `items` resource demonstrates the pattern: `internal/{resource}/` (types + service) → `internal/api/{resource}_handler.go` → `internal/repository/{resource}_repository.go` (interface) → `internal/repository/sqlite/{resource}_repository.go` (implementation) → wired in `cmd/server/main.go` and `internal/server/router.go`.
+The `payment` resource demonstrates the pattern: `internal/{resource}/` (types + service) → `internal/api/{resource}_handler.go` → `internal/repository/{resource}_repository.go` (interface) → `internal/repository/sqlite/{resource}_repository.go` (implementation) → wired in `cmd/server/main.go` and `internal/server/router.go`.
 
 To add a new resource:
 
-1. Add `internal/<resource>/<resource>.go` (struct) and `service.go` (Repository interface + Service with validation) — mirror `internal/item/`.
-2. Add `internal/api/<resource>_handler.go` — mirror `internal/api/item_handler.go`.
+1. Add `internal/<resource>/<resource>.go` (struct) and `service.go` (Repository interface + Service with validation) — mirror `internal/payment/`.
+2. Add `internal/api/<resource>_handler.go` — mirror `internal/api/payment_handler.go`.
 3. Add a table to `internal/repository/sqlite/schema.sql` and queries to `internal/repository/sqlite/queries/<resource>.sql`, then run `make sqlc`.
-4. Add `internal/repository/<resource>_repository.go` (interface) and implement it in `internal/repository/sqlite/<resource>_repository.go` — mirror the `item` equivalents.
-5. Wire it up in `cmd/server/main.go` (repo → service → handler) and add routes in `internal/server/router.go`.
+4. Add `internal/repository/<resource>_repository.go` (interface) and implement it in `internal/repository/sqlite/<resource>_repository.go` — mirror the `payment` equivalents.
+5. Wire it up in `cmd/server/main.go` (repo → service → handler) and add routes in `internal/server/router.go` — inside the `RequireAuth` group if it should be login-protected.
 6. On the frontend, add `web/src/types/<resource>.ts`, `web/src/api/<resource>.ts`, `web/src/hooks/use<Resource>.ts`, and a page under `web/src/pages/`, then add a route in `web/src/App.tsx`.
 
 ---
@@ -193,6 +227,11 @@ fly auth login
 
 ```bash
 fly launch --no-deploy   # provisions the app + volume matching fly.toml (skip if already run)
+
+# Set your login credentials (not in fly.toml — these are secrets)
+fly secrets set AUTH_USERNAME=<your-username>
+fly secrets set AUTH_PASSWORD_HASH="$(go run ./cmd/hashpw '<your-password>')"
+
 fly deploy                # builds and deploys
 ```
 
@@ -235,7 +274,7 @@ Useful for inspecting the SQLite file directly:
 # Inside the VM
 sqlite3 /data/calendario.db
 .tables
-SELECT * FROM items;
+SELECT * FROM payments;
 ```
 
 ### Volume and data notes
@@ -250,14 +289,17 @@ fly ssh console -C "sqlite3 /data/calendario.db .dump" > backup.sql
 
 ### Environment variables
 
-Managed in `fly.toml` under `[env]`. Secrets (if needed) go through:
-
-```bash
-fly secrets set MY_SECRET=value
-```
+Non-sensitive config is managed in `fly.toml` under `[env]`:
 
 | Variable | Value in production |
 |---|---|
 | `PORT` | `8080` |
 | `DATABASE_PATH` | `/data/calendario.db` |
 | `ENV` | `production` |
+
+`AUTH_USERNAME` and `AUTH_PASSWORD_HASH` are login credentials, so they're set as Fly secrets instead (see First-time setup above), not in `fly.toml`:
+
+```bash
+fly secrets set AUTH_USERNAME=<your-username>
+fly secrets set AUTH_PASSWORD_HASH="$(go run ./cmd/hashpw '<new-password>')"
+```
