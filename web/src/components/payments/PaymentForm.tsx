@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { PaymentInput } from '@/api/payments'
 import { FREQUENCIES, CATEGORY_SUGGESTIONS, type Frequency, type Payment } from '@/types/payment'
 import { dollarsToCents } from '@/lib/money'
+import DatePicker from '@/components/ui/DatePicker'
 import styles from './PaymentForm.module.css'
 
 interface Props {
@@ -93,11 +94,10 @@ export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
             <option key={f.value} value={f.value}>{f.label}</option>
           ))}
         </select>
-        <input
-          className={styles.input}
-          type="date"
+        <DatePicker
           value={anchorDate}
-          onChange={e => setAnchorDate(e.target.value)}
+          onChange={setAnchorDate}
+          placeholder="Anchor date"
         />
       </div>
       <input
