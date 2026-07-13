@@ -2,10 +2,17 @@ export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'annua
 
 export type LogStatus = 'paid' | 'unpaid'
 
+// How a payment's amount should be interpreted.
+//  - recurring: a fixed recurring amount
+//  - statement: a variable "last statement balance" you update over time
+//  - none:      scheduled only, no known amount (value is just knowing it's coming)
+export type AmountType = 'recurring' | 'statement' | 'none'
+
 export interface Payment {
   id: string
   name: string
   amount_cents: number
+  amount_type: AmountType
   category: string
   frequency: Frequency
   anchor_date: string
@@ -33,6 +40,12 @@ export interface PaymentLog {
   created_at: string
   updated_at: string
 }
+
+export const AMOUNT_TYPES: { value: AmountType; label: string; hint: string }[] = [
+  { value: 'recurring', label: 'Recurring amount', hint: 'A fixed amount every period' },
+  { value: 'statement', label: 'Statement balance', hint: 'A balance you update each statement' },
+  { value: 'none', label: 'Scheduled only', hint: "No amount yet — just know it's coming" },
+]
 
 export const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },

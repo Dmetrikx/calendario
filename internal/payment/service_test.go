@@ -86,26 +86,51 @@ func newTestService(repo Repository, now time.Time) *Service {
 func TestCreate_Validation(t *testing.T) {
 	svc := newTestService(newFakeRepo(), d("2026-07-01"))
 	cases := []struct {
-		name     string
-		amount   int64
-		category string
-		freq     Frequency
+		name       string
+		amount     int64
+		amountType AmountType
+		category   string
+		freq       Frequency
 	}{
-		{"", 1000, "Credit Card", FrequencyMonthly},
-		{"Visa", 0, "Credit Card", FrequencyMonthly},
-		{"Visa", 1000, "", FrequencyMonthly},
-		{"Visa", 1000, "Credit Card", "daily"},
+		{"", 1000, AmountTypeRecurring, "Credit Card", FrequencyMonthly},
+		{"Visa", 0, AmountTypeRecurring, "Credit Card", FrequencyMonthly},
+		{"Visa", 1000, AmountTypeRecurring, "", FrequencyMonthly},
+		{"Visa", 1000, AmountTypeRecurring, "Credit Card", "daily"},
+		{"Visa", 1000, "bogus", "Credit Card", FrequencyMonthly},
+		{"Visa", -100, AmountTypeStatement, "Credit Card", FrequencyMonthly},
 	}
 	for _, c := range cases {
-		if _, err := svc.Create(context.Background(), c.name, c.amount, c.category, c.freq, d("2026-01-01"), ""); err == nil {
+		if _, err := svc.Create(context.Background(), c.name, c.amount, c.amountType, c.category, c.freq, d("2026-01-01"), ""); err == nil {
 			t.Errorf("expected validation error for %+v, got nil", c)
 		}
 	}
 }
 
+func TestCreate_NonRecurringAmountTypes(t *testing.T) {
+	svc := newTestService(newFakeRepo(), d("2026-07-01"))
+
+	// A "none" (scheduled-only) payment ignores any amount and stores 0.
+	none, err := svc.Create(context.Background(), "IRS Estimated Tax", 999, AmountTypeNone, "Taxes", FrequencyQuarterly, d("2026-01-15"), "")
+	if err != nil {
+		t.Fatalf("none-type create: %v", err)
+	}
+	if none.AmountCents != 0 || none.AmountType != AmountTypeNone {
+		t.Errorf("expected zeroed none-type amount, got %d/%s", none.AmountCents, none.AmountType)
+	}
+
+	// A statement-balance payment keeps its amount and may be zero.
+	stmt, err := svc.Create(context.Background(), "Amex", 0, AmountTypeStatement, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	if err != nil {
+		t.Fatalf("statement-type create: %v", err)
+	}
+	if stmt.AmountType != AmountTypeStatement {
+		t.Errorf("expected statement amount type, got %s", stmt.AmountType)
+	}
+}
+
 func TestCreate_Success(t *testing.T) {
 	svc := newTestService(newFakeRepo(), d("2026-07-01"))
-	got, err := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "autopay")
+	got, err := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "autopay")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -120,7 +145,7 @@ func TestCreate_Success(t *testing.T) {
 func TestList_ImplicitUnpaidWithoutLog(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-07-15"))
-	created, err := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	created, err := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
 	if err != nil {
 		t.Fatalf("setup: %v", err)
 	}
@@ -146,7 +171,7 @@ func TestList_ImplicitUnpaidWithoutLog(t *testing.T) {
 func TestMarkPaid_ThenListReflectsPaid(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-07-15"))
-	created, err := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	created, err := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
 	if err != nil {
 		t.Fatalf("setup: %v", err)
 	}
@@ -174,7 +199,7 @@ func TestMarkPaid_ThenListReflectsPaid(t *testing.T) {
 func TestMarkPaid_ThenMarkUnpaid(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-07-15"))
-	created, _ := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	created, _ := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
 
 	if _, err := svc.MarkPaid(context.Background(), created.ID, "2026-07", nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -191,7 +216,7 @@ func TestMarkPaid_ThenMarkUnpaid(t *testing.T) {
 func TestMarkPaid_RejectsBogusPeriodKey(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-07-15"))
-	created, _ := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	created, _ := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
 
 	if _, err := svc.MarkPaid(context.Background(), created.ID, "not-a-period", nil); err == nil {
 		t.Fatal("expected error for bogus period key, got nil")
@@ -205,7 +230,7 @@ func TestMarkPaid_RejectsBogusPeriodKey(t *testing.T) {
 func TestHistory_MergesLogsWithSyntheticUnpaidPeriods(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-03-15"))
-	created, _ := svc.Create(context.Background(), "Visa", 5000, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	created, _ := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
 
 	if _, err := svc.MarkPaid(context.Background(), created.ID, "2026-02", nil); err != nil {
 		t.Fatalf("setup: %v", err)

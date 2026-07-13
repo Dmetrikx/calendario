@@ -96,7 +96,12 @@ export default function PaymentsPage() {
                     {isPaid ? 'Paid' : 'Unpaid'}
                   </span>
                 </div>
-                <p className={styles.amount}>{formatCents(p.amount_cents)}</p>
+                <p className={styles.amount}>
+                  {p.amount_type === 'none' ? 'Scheduled' : formatCents(p.amount_cents)}
+                  {p.amount_type === 'statement' && (
+                    <span className={styles.amountTag}>statement balance</span>
+                  )}
+                </p>
                 <p className={styles.due}>Next due {new Date(p.next_due_date).toLocaleDateString()}</p>
               </div>
               <div className={styles.cardFooter}>

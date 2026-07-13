@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS payments (
     id           TEXT PRIMARY KEY,
     name         TEXT NOT NULL,
     amount_cents INTEGER NOT NULL,
+    amount_type  TEXT NOT NULL DEFAULT 'recurring' CHECK (amount_type IN ('recurring','statement','none')),
     category     TEXT NOT NULL,
     frequency    TEXT NOT NULL CHECK (frequency IN ('weekly','biweekly','monthly','quarterly','annual')),
     anchor_date  DATE NOT NULL,

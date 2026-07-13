@@ -126,7 +126,7 @@ web/
 **Schema** is defined in `internal/repository/sqlite/schema.sql`. Migrations run automatically on startup.
 
 **Tables**:
-- `payments(id, name, amount_cents, category, frequency, anchor_date, notes, active, created_at, updated_at)`
+- `payments(id, name, amount_cents, amount_type, category, frequency, anchor_date, notes, active, created_at, updated_at)` — `amount_type` is `recurring` (fixed amount), `statement` (a "last statement balance" the user updates over time), or `none` (scheduled only, no amount; `amount_cents` forced to 0)
 - `payment_logs(id, payment_id, period_key, due_date, status, amount_paid_cents, paid_at, created_at, updated_at)` — unique on `(payment_id, period_key)`
 - `sessions(id, created_at, expires_at)` — `id` is the sha256 hash of the session token, never the raw token
 

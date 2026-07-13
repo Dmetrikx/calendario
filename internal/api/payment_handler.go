@@ -23,11 +23,21 @@ func NewPaymentHandler(svc *payment.Service) *PaymentHandler {
 type paymentRequest struct {
 	Name        string `json:"name"`
 	AmountCents int64  `json:"amount_cents"`
+	AmountType  string `json:"amount_type"`
 	Category    string `json:"category"`
 	Frequency   string `json:"frequency"`
 	AnchorDate  string `json:"anchor_date"`
 	Notes       string `json:"notes"`
 	Active      *bool  `json:"active"`
+}
+
+// amountType defaults empty requests to "recurring" for backward compatibility
+// with older clients that don't send the field.
+func (b paymentRequest) amountType() payment.AmountType {
+	if b.AmountType == "" {
+		return payment.AmountTypeRecurring
+	}
+	return payment.AmountType(b.AmountType)
 }
 
 // List handles GET /api/payments
@@ -52,7 +62,7 @@ func (h *PaymentHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "anchor_date must be in YYYY-MM-DD format")
 		return
 	}
-	p, err := h.svc.Create(r.Context(), body.Name, body.AmountCents, body.Category, payment.Frequency(body.Frequency), anchor, body.Notes)
+	p, err := h.svc.Create(r.Context(), body.Name, body.AmountCents, body.amountType(), body.Category, payment.Frequency(body.Frequency), anchor, body.Notes)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -88,7 +98,7 @@ func (h *PaymentHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if body.Active != nil {
 		active = *body.Active
 	}
-	p, err := h.svc.Update(r.Context(), id, body.Name, body.AmountCents, body.Category, payment.Frequency(body.Frequency), anchor, body.Notes, active)
+	p, err := h.svc.Update(r.Context(), id, body.Name, body.AmountCents, body.amountType(), body.Category, payment.Frequency(body.Frequency), anchor, body.Notes, active)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

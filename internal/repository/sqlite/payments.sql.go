@@ -11,14 +11,15 @@ import (
 )
 
 const createPayment = `-- name: CreatePayment :exec
-INSERT INTO payments (id, name, amount_cents, category, frequency, anchor_date, notes, active, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO payments (id, name, amount_cents, amount_type, category, frequency, anchor_date, notes, active, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type CreatePaymentParams struct {
 	ID          string    `db:"id" json:"id"`
 	Name        string    `db:"name" json:"name"`
 	AmountCents int64     `db:"amount_cents" json:"amount_cents"`
+	AmountType  string    `db:"amount_type" json:"amount_type"`
 	Category    string    `db:"category" json:"category"`
 	Frequency   string    `db:"frequency" json:"frequency"`
 	AnchorDate  time.Time `db:"anchor_date" json:"anchor_date"`
@@ -33,6 +34,7 @@ func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) er
 		arg.ID,
 		arg.Name,
 		arg.AmountCents,
+		arg.AmountType,
 		arg.Category,
 		arg.Frequency,
 		arg.AnchorDate,
@@ -54,7 +56,7 @@ func (q *Queries) DeletePayment(ctx context.Context, id string) error {
 }
 
 const getPayment = `-- name: GetPayment :one
-SELECT id, name, amount_cents, category, frequency, anchor_date, notes, active, created_at, updated_at
+SELECT id, name, amount_cents, amount_type, category, frequency, anchor_date, notes, active, created_at, updated_at
 FROM payments
 WHERE id = ?
 `
@@ -66,6 +68,7 @@ func (q *Queries) GetPayment(ctx context.Context, id string) (Payment, error) {
 		&i.ID,
 		&i.Name,
 		&i.AmountCents,
+		&i.AmountType,
 		&i.Category,
 		&i.Frequency,
 		&i.AnchorDate,
@@ -78,7 +81,7 @@ func (q *Queries) GetPayment(ctx context.Context, id string) (Payment, error) {
 }
 
 const listPayments = `-- name: ListPayments :many
-SELECT id, name, amount_cents, category, frequency, anchor_date, notes, active, created_at, updated_at
+SELECT id, name, amount_cents, amount_type, category, frequency, anchor_date, notes, active, created_at, updated_at
 FROM payments
 ORDER BY name
 `
@@ -96,6 +99,7 @@ func (q *Queries) ListPayments(ctx context.Context) ([]Payment, error) {
 			&i.ID,
 			&i.Name,
 			&i.AmountCents,
+			&i.AmountType,
 			&i.Category,
 			&i.Frequency,
 			&i.AnchorDate,
@@ -119,13 +123,14 @@ func (q *Queries) ListPayments(ctx context.Context) ([]Payment, error) {
 
 const updatePayment = `-- name: UpdatePayment :exec
 UPDATE payments
-SET name = ?, amount_cents = ?, category = ?, frequency = ?, anchor_date = ?, notes = ?, active = ?, updated_at = ?
+SET name = ?, amount_cents = ?, amount_type = ?, category = ?, frequency = ?, anchor_date = ?, notes = ?, active = ?, updated_at = ?
 WHERE id = ?
 `
 
 type UpdatePaymentParams struct {
 	Name        string    `db:"name" json:"name"`
 	AmountCents int64     `db:"amount_cents" json:"amount_cents"`
+	AmountType  string    `db:"amount_type" json:"amount_type"`
 	Category    string    `db:"category" json:"category"`
 	Frequency   string    `db:"frequency" json:"frequency"`
 	AnchorDate  time.Time `db:"anchor_date" json:"anchor_date"`
@@ -139,6 +144,7 @@ func (q *Queries) UpdatePayment(ctx context.Context, arg UpdatePaymentParams) er
 	_, err := q.db.ExecContext(ctx, updatePayment,
 		arg.Name,
 		arg.AmountCents,
+		arg.AmountType,
 		arg.Category,
 		arg.Frequency,
 		arg.AnchorDate,

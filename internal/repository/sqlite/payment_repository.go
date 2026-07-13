@@ -45,6 +45,7 @@ func (r *SQLitePaymentRepository) Create(ctx context.Context, p *payment.Payment
 		ID:          p.ID,
 		Name:        p.Name,
 		AmountCents: p.AmountCents,
+		AmountType:  string(p.AmountType),
 		Category:    p.Category,
 		Frequency:   string(p.Frequency),
 		AnchorDate:  p.AnchorDate,
@@ -63,6 +64,7 @@ func (r *SQLitePaymentRepository) Update(ctx context.Context, p *payment.Payment
 	err := r.q.UpdatePayment(ctx, UpdatePaymentParams{
 		Name:        p.Name,
 		AmountCents: p.AmountCents,
+		AmountType:  string(p.AmountType),
 		Category:    p.Category,
 		Frequency:   string(p.Frequency),
 		AnchorDate:  p.AnchorDate,
@@ -132,6 +134,7 @@ func paymentFromRow(row Payment) *payment.Payment {
 		ID:          row.ID,
 		Name:        row.Name,
 		AmountCents: row.AmountCents,
+		AmountType:  payment.AmountType(row.AmountType),
 		Category:    row.Category,
 		Frequency:   payment.Frequency(row.Frequency),
 		AnchorDate:  row.AnchorDate,

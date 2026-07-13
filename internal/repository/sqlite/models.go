@@ -13,6 +13,7 @@ type Payment struct {
 	ID          string    `db:"id" json:"id"`
 	Name        string    `db:"name" json:"name"`
 	AmountCents int64     `db:"amount_cents" json:"amount_cents"`
+	AmountType  string    `db:"amount_type" json:"amount_type"`
 	Category    string    `db:"category" json:"category"`
 	Frequency   string    `db:"frequency" json:"frequency"`
 	AnchorDate  time.Time `db:"anchor_date" json:"anchor_date"`

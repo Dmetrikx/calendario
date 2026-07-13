@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import type { PaymentInput } from '@/api/payments'
-import { FREQUENCIES, CATEGORY_SUGGESTIONS, type Frequency, type Payment } from '@/types/payment'
+import {
+  FREQUENCIES,
+  AMOUNT_TYPES,
+  CATEGORY_SUGGESTIONS,
+  type Frequency,
+  type AmountType,
+  type Payment,
+} from '@/types/payment'
 import { dollarsToCents } from '@/lib/money'
 import DatePicker from '@/components/ui/DatePicker'
 import styles from './PaymentForm.module.css'
@@ -11,9 +18,16 @@ interface Props {
   onSubmit: (input: PaymentInput) => Promise<void>
 }
 
+const AMOUNT_LABELS: Record<AmountType, string> = {
+  recurring: 'Amount',
+  statement: 'Last statement balance',
+  none: '',
+}
+
 export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
   const [name, setName] = useState(initial?.name ?? '')
   const [amount, setAmount] = useState(initial ? (initial.amount_cents / 100).toString() : '')
+  const [amountType, setAmountType] = useState<AmountType>(initial?.amount_type ?? 'recurring')
   const [category, setCategory] = useState(initial?.category ?? '')
   const [frequency, setFrequency] = useState<Frequency>(initial?.frequency ?? 'monthly')
   const [anchorDate, setAnchorDate] = useState(initial?.anchor_date?.slice(0, 10) ?? '')
@@ -21,7 +35,12 @@ export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const valid = name.trim() && category.trim() && anchorDate && dollarsToCents(amount) > 0
+  const amountCents = dollarsToCents(amount)
+  // Recurring needs a positive amount; a statement balance may be zero (not
+  // yet known); a scheduled-only payment needs no amount at all.
+  const amountValid =
+    amountType === 'recurring' ? amountCents > 0 : amountType === 'statement' ? amountCents >= 0 : true
+  const valid = Boolean(name.trim() && category.trim() && anchorDate && amountValid)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,7 +50,8 @@ export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
     try {
       await onSubmit({
         name: name.trim(),
-        amount_cents: dollarsToCents(amount),
+        amount_cents: amountType === 'none' ? 0 : amountCents,
+        amount_type: amountType,
         category: category.trim(),
         frequency,
         anchor_date: anchorDate,
@@ -41,6 +61,7 @@ export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
       if (!initial) {
         setName('')
         setAmount('')
+        setAmountType('recurring')
         setCategory('')
         setNotes('')
         setAnchorDate('')
@@ -63,16 +84,32 @@ export default function PaymentForm({ initial, submitLabel, onSubmit }: Props) {
           value={name}
           onChange={e => setName(e.target.value)}
         />
-        <input
+        <select
           className={styles.input}
-          type="number"
-          step="0.01"
-          min="0"
-          placeholder="Amount"
-          value={amount}
-          onChange={e => setAmount(e.target.value)}
-        />
+          value={amountType}
+          onChange={e => setAmountType(e.target.value as AmountType)}
+          aria-label="Amount type"
+        >
+          {AMOUNT_TYPES.map(t => (
+            <option key={t.value} value={t.value}>{t.label}</option>
+          ))}
+        </select>
       </div>
+      {amountType !== 'none' ? (
+        <div className={styles.row}>
+          <input
+            className={styles.input}
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder={AMOUNT_LABELS[amountType]}
+            value={amount}
+            onChange={e => setAmount(e.target.value)}
+          />
+        </div>
+      ) : (
+        <p className={styles.hint}>{AMOUNT_TYPES.find(t => t.value === 'none')?.hint}</p>
+      )}
       <div className={styles.row}>
         <input
           className={styles.input}

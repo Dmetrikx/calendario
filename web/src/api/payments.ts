@@ -1,9 +1,10 @@
 import { api } from './client'
-import type { Payment, PaymentWithStatus, PaymentLog, Frequency } from '@/types/payment'
+import type { Payment, PaymentWithStatus, PaymentLog, Frequency, AmountType } from '@/types/payment'
 
 export interface PaymentInput {
   name: string
   amount_cents: number
+  amount_type: AmountType
   category: string
   frequency: Frequency
   anchor_date: string

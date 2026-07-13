@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { PaymentWithStatus } from '@/types/payment'
 import { occurrencesInRange, periodKey, toISODate } from '@/lib/frequency'
-import { formatCents } from '@/lib/money'
+import { formatCents, formatPaymentAmount } from '@/lib/money'
 import styles from './CalendarView.module.css'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -103,11 +103,13 @@ export default function CalendarView({ payments }: Props) {
                       key={`${o.payment.id}-${i}`}
                       type="button"
                       className={`${styles.event} ${styles[`event_${o.status}`]}`}
-                      title={`${o.payment.name} · ${formatCents(o.payment.amount_cents)} · ${o.status}`}
+                      title={`${o.payment.name} · ${formatPaymentAmount(o.payment.amount_cents, o.payment.amount_type)} · ${o.status}`}
                       onClick={() => navigate(`/payments/${o.payment.id}`)}
                     >
                       <span className={styles.eventName}>{o.payment.name}</span>
-                      <span className={styles.eventAmount}>{formatCents(o.payment.amount_cents)}</span>
+                      <span className={styles.eventAmount}>
+                        {formatPaymentAmount(o.payment.amount_cents, o.payment.amount_type)}
+                      </span>
                     </button>
                   ))}
                 </div>

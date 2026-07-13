@@ -83,15 +83,19 @@ func (s *Service) Get(ctx context.Context, id string) (*Payment, error) {
 	return p, nil
 }
 
-func (s *Service) Create(ctx context.Context, name string, amountCents int64, category string, freq Frequency, anchorDate time.Time, notes string) (*Payment, error) {
-	if err := validatePayment(name, amountCents, category, freq); err != nil {
+func (s *Service) Create(ctx context.Context, name string, amountCents int64, amountType AmountType, category string, freq Frequency, anchorDate time.Time, notes string) (*Payment, error) {
+	if err := validatePayment(name, amountCents, amountType, category, freq); err != nil {
 		return nil, err
+	}
+	if amountType == AmountTypeNone {
+		amountCents = 0
 	}
 	now := s.now()
 	p := &Payment{
 		ID:          uuid.NewString(),
 		Name:        name,
 		AmountCents: amountCents,
+		AmountType:  amountType,
 		Category:    category,
 		Frequency:   freq,
 		AnchorDate:  normalize(anchorDate),
@@ -106,16 +110,20 @@ func (s *Service) Create(ctx context.Context, name string, amountCents int64, ca
 	return p, nil
 }
 
-func (s *Service) Update(ctx context.Context, id, name string, amountCents int64, category string, freq Frequency, anchorDate time.Time, notes string, active bool) (*Payment, error) {
+func (s *Service) Update(ctx context.Context, id, name string, amountCents int64, amountType AmountType, category string, freq Frequency, anchorDate time.Time, notes string, active bool) (*Payment, error) {
 	p, err := s.repo.Get(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("get payment: %w", err)
 	}
-	if err := validatePayment(name, amountCents, category, freq); err != nil {
+	if err := validatePayment(name, amountCents, amountType, category, freq); err != nil {
 		return nil, err
+	}
+	if amountType == AmountTypeNone {
+		amountCents = 0
 	}
 	p.Name = name
 	p.AmountCents = amountCents
+	p.AmountType = amountType
 	p.Category = category
 	p.Frequency = freq
 	p.AnchorDate = normalize(anchorDate)
@@ -135,12 +143,22 @@ func (s *Service) Delete(ctx context.Context, id string) error {
 	return nil
 }
 
-func validatePayment(name string, amountCents int64, category string, freq Frequency) error {
+func validatePayment(name string, amountCents int64, amountType AmountType, category string, freq Frequency) error {
 	if name == "" {
 		return fmt.Errorf("payment name is required")
 	}
-	if amountCents <= 0 {
-		return fmt.Errorf("amount must be positive")
+	if !amountType.Valid() {
+		return fmt.Errorf("invalid amount type %q", amountType)
+	}
+	switch amountType {
+	case AmountTypeRecurring:
+		if amountCents <= 0 {
+			return fmt.Errorf("amount must be positive for a recurring payment")
+		}
+	case AmountTypeStatement:
+		if amountCents < 0 {
+			return fmt.Errorf("statement balance cannot be negative")
+		}
 	}
 	if category == "" {
 		return fmt.Errorf("category is required")

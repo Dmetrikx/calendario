@@ -194,6 +194,20 @@
   margin-bottom: 4px;
 }
 
+.amountTag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  vertical-align: middle;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 999px;
+}
+
 .due {
   font-size: 0.75rem;
   color: var(--color-text-muted);

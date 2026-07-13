@@ -27,17 +27,40 @@ const (
 	StatusUnpaid LogStatus = "unpaid"
 )
 
+// AmountType describes how a payment's amount should be interpreted.
+type AmountType string
+
+const (
+	// AmountTypeRecurring is a fixed recurring amount (amount_cents > 0).
+	AmountTypeRecurring AmountType = "recurring"
+	// AmountTypeStatement is a variable "last statement balance" the user
+	// updates over time (amount_cents holds the most recent balance).
+	AmountTypeStatement AmountType = "statement"
+	// AmountTypeNone is a scheduled payment with no known amount — its value
+	// is just knowing it's coming up (amount_cents is 0).
+	AmountTypeNone AmountType = "none"
+)
+
+func (a AmountType) Valid() bool {
+	switch a {
+	case AmountTypeRecurring, AmountTypeStatement, AmountTypeNone:
+		return true
+	}
+	return false
+}
+
 type Payment struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	AmountCents int64     `json:"amount_cents"`
-	Category    string    `json:"category"`
-	Frequency   Frequency `json:"frequency"`
-	AnchorDate  time.Time `json:"anchor_date"`
-	Notes       string    `json:"notes"`
-	Active      bool      `json:"active"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	AmountCents int64      `json:"amount_cents"`
+	AmountType  AmountType `json:"amount_type"`
+	Category    string     `json:"category"`
+	Frequency   Frequency  `json:"frequency"`
+	AnchorDate  time.Time  `json:"anchor_date"`
+	Notes       string     `json:"notes"`
+	Active      bool       `json:"active"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
 type PaymentLog struct {

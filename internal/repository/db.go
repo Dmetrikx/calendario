@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"fmt"
+	"strings"
 
 	_ "modernc.org/sqlite"
 )
@@ -32,14 +33,13 @@ func Migrate(db *sql.DB) error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
-	// Example: additive migration pattern for existing databases. Schema.sql
-	// alone only handles CREATE TABLE for fresh databases — a column added to
-	// an already-provisioned table needs an idempotent ALTER TABLE here too.
-	//
-	// _, err := db.Exec(`ALTER TABLE items ADD COLUMN priority INTEGER NOT NULL DEFAULT 0`)
-	// if err != nil && !strings.Contains(err.Error(), "duplicate column") {
-	// 	return fmt.Errorf("migrate priority: %w", err)
-	// }
+	// Additive migration pattern for existing databases. Schema.sql alone only
+	// handles CREATE TABLE for fresh databases — a column added to an already-
+	// provisioned table needs an idempotent ALTER TABLE here too.
+	if _, err := db.Exec(`ALTER TABLE payments ADD COLUMN amount_type TEXT NOT NULL DEFAULT 'recurring'`); err != nil &&
+		!strings.Contains(err.Error(), "duplicate column") {
+		return fmt.Errorf("migrate amount_type: %w", err)
+	}
 
 	return nil
 }
