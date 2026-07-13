@@ -4,6 +4,7 @@ import { usePayments } from '@/hooks/usePayments'
 import PaymentForm from '@/components/payments/PaymentForm'
 import CalendarView from '@/components/payments/CalendarView'
 import { formatCents } from '@/lib/money'
+import { parseDateOnly } from '@/lib/frequency'
 import styles from './PaymentsPage.module.css'
 
 type ViewMode = 'list' | 'calendar'
@@ -28,7 +29,7 @@ export default function PaymentsPage() {
   }
 
   const dueDate = (iso: string) => {
-    const d = new Date(iso)
+    const d = parseDateOnly(iso)
     return {
       month: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
       day: d.toLocaleDateString('en-US', { day: 'numeric' }),
@@ -102,7 +103,7 @@ export default function PaymentsPage() {
                     <span className={styles.amountTag}>statement balance</span>
                   )}
                 </p>
-                <p className={styles.due}>Next due {new Date(p.next_due_date).toLocaleDateString()}</p>
+                <p className={styles.due}>Next due {parseDateOnly(p.next_due_date).toLocaleDateString()}</p>
               </div>
               <div className={styles.cardFooter}>
                 <button

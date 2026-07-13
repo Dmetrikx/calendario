@@ -5,6 +5,7 @@ import { usePaymentHistory } from '@/hooks/usePaymentHistory'
 import PaymentForm from '@/components/payments/PaymentForm'
 import type { Payment } from '@/types/payment'
 import { formatCents } from '@/lib/money'
+import { parseDateOnly } from '@/lib/frequency'
 import styles from './PaymentDetailPage.module.css'
 
 export default function PaymentDetailPage() {
@@ -90,7 +91,7 @@ export default function PaymentDetailPage() {
                   return (
                     <tr key={log.period_key}>
                       <td>{log.period_key}</td>
-                      <td>{new Date(log.due_date).toLocaleDateString()}</td>
+                      <td>{parseDateOnly(log.due_date).toLocaleDateString()}</td>
                       <td>
                         <span className={isPaid ? styles.badgePaid : styles.badgeUnpaid}>
                           {isPaid ? 'Paid' : 'Unpaid'}
