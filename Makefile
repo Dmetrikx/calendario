@@ -1,6 +1,6 @@
 BINARY := calendario
 
-.PHONY: dev dev-backend dev-frontend build build-backend build-frontend sqlc test clean
+.PHONY: dev dev-backend dev-frontend build build-backend build-frontend sqlc test clean deploy
 
 # ── Development ────────────────────────────────────────────────────────────────
 
@@ -35,6 +35,11 @@ test: ## Run all Go tests
 
 test-v: ## Run all Go tests (verbose)
 	go test -v ./...
+
+# ── Deployment ─────────────────────────────────────────────────────────────────
+
+deploy: ## Deploy to Fly.io (builds from local working directory)
+	fly deploy --app calendario
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 
