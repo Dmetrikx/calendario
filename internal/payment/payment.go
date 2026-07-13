@@ -25,6 +25,9 @@ type LogStatus string
 const (
 	StatusPaid   LogStatus = "paid"
 	StatusUnpaid LogStatus = "unpaid"
+	// StatusAutopay marks a period as handled automatically (on autopay).
+	// It counts as "handled" like paid but is tracked distinctly.
+	StatusAutopay LogStatus = "autopay"
 )
 
 // AmountType describes how a payment's amount should be interpreted.

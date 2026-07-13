@@ -45,12 +45,10 @@ export default function PaymentDetailPage() {
     navigate('/')
   }
 
-  const toggle = async (periodKey: string, isPaid: boolean) => {
-    if (isPaid) {
-      await paymentsApi.markUnpaid(id, periodKey)
-    } else {
-      await paymentsApi.markPaid(id, periodKey)
-    }
+  const setStatus = async (periodKey: string, status: 'paid' | 'autopay' | 'unpaid') => {
+    if (status === 'paid') await paymentsApi.markPaid(id, periodKey)
+    else if (status === 'autopay') await paymentsApi.markAutopay(id, periodKey)
+    else await paymentsApi.markUnpaid(id, periodKey)
     await reloadLogs()
   }
 
@@ -87,21 +85,35 @@ export default function PaymentDetailPage() {
               </thead>
               <tbody>
                 {logs.map(log => {
-                  const isPaid = log.status === 'paid'
+                  const isAutopay = log.status === 'autopay'
+                  const handled = log.status !== 'unpaid'
                   return (
                     <tr key={log.period_key}>
                       <td>{log.period_key}</td>
                       <td>{parseDateOnly(log.due_date).toLocaleDateString()}</td>
                       <td>
-                        <span className={isPaid ? styles.badgePaid : styles.badgeUnpaid}>
-                          {isPaid ? 'Paid' : 'Unpaid'}
+                        <span className={isAutopay ? styles.badgeAuto : handled ? styles.badgePaid : styles.badgeUnpaid}>
+                          {isAutopay ? 'Auto' : handled ? 'Paid' : 'Unpaid'}
                         </span>
                       </td>
                       <td>{log.amount_paid_cents != null ? formatCents(log.amount_paid_cents) : '—'}</td>
                       <td>
-                        <button className={styles.toggleBtn} onClick={() => toggle(log.period_key, isPaid)}>
-                          {isPaid ? 'Mark Unpaid' : 'Mark Paid'}
-                        </button>
+                        <div className={styles.actions}>
+                          {handled ? (
+                            <button className={styles.toggleBtn} onClick={() => setStatus(log.period_key, 'unpaid')}>
+                              Mark Unpaid
+                            </button>
+                          ) : (
+                            <>
+                              <button className={styles.toggleBtn} onClick={() => setStatus(log.period_key, 'paid')}>
+                                Mark Paid
+                              </button>
+                              <button className={styles.autopayBtn} onClick={() => setStatus(log.period_key, 'autopay')}>
+                                Autopay
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )

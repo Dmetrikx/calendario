@@ -37,10 +37,15 @@ export function usePayments() {
     await load()
   }, [load])
 
+  const markAutopay = useCallback(async (id: string, periodKey: string) => {
+    await paymentsApi.markAutopay(id, periodKey)
+    await load()
+  }, [load])
+
   const markUnpaid = useCallback(async (id: string, periodKey: string) => {
     await paymentsApi.markUnpaid(id, periodKey)
     await load()
   }, [load])
 
-  return { payments, loading, error, reload: load, createPayment, deletePayment, markPaid, markUnpaid }
+  return { payments, loading, error, reload: load, createPayment, deletePayment, markPaid, markAutopay, markUnpaid }
 }

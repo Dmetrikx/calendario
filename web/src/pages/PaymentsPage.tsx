@@ -10,7 +10,7 @@ import styles from './PaymentsPage.module.css'
 type ViewMode = 'list' | 'calendar'
 
 export default function PaymentsPage() {
-  const { payments, loading, error, createPayment, deletePayment, markPaid, markUnpaid } = usePayments()
+  const { payments, loading, error, createPayment, deletePayment, markPaid, markAutopay, markUnpaid } = usePayments()
   const [view, setView] = useState<ViewMode>(
     () => (localStorage.getItem('calendario:view') as ViewMode) || 'list'
   )
@@ -18,14 +18,6 @@ export default function PaymentsPage() {
   const changeView = (next: ViewMode) => {
     setView(next)
     localStorage.setItem('calendario:view', next)
-  }
-
-  const toggleStatus = (id: string, periodKey: string, isPaid: boolean) => {
-    if (isPaid) {
-      markUnpaid(id, periodKey)
-    } else {
-      markPaid(id, periodKey)
-    }
   }
 
   const dueDate = (iso: string) => {
@@ -78,10 +70,13 @@ export default function PaymentsPage() {
 
       <div className={styles.grid}>
         {payments.map(p => {
-          const isPaid = p.current_status === 'paid'
+          const status = p.current_status
+          const isAutopay = status === 'autopay'
+          const handled = status !== 'unpaid'
+          const cardClass = isAutopay ? styles.cardAuto : handled ? styles.cardPaid : styles.cardUnpaid
           const due = dueDate(p.next_due_date)
           return (
-            <div key={p.id} className={`${styles.card} ${isPaid ? styles.cardPaid : styles.cardUnpaid}`}>
+            <div key={p.id} className={`${styles.card} ${cardClass}`}>
               <div className={styles.cardBody}>
                 <div className={styles.cardTop}>
                   <span className={styles.dateChip} aria-hidden="true">
@@ -93,8 +88,8 @@ export default function PaymentsPage() {
                     <Link to={`/payments/${p.id}`} className={styles.paymentName}>{p.name}</Link>
                     <p className={styles.category}>{p.category} · {p.frequency}</p>
                   </div>
-                  <span className={isPaid ? styles.badgePaid : styles.badgeUnpaid}>
-                    {isPaid ? 'Paid' : 'Unpaid'}
+                  <span className={isAutopay ? styles.badgeAuto : handled ? styles.badgePaid : styles.badgeUnpaid}>
+                    {isAutopay ? 'Auto' : handled ? 'Paid' : 'Unpaid'}
                   </span>
                 </div>
                 <p className={styles.amount}>
@@ -106,12 +101,31 @@ export default function PaymentsPage() {
                 <p className={styles.due}>Next due {parseDateOnly(p.next_due_date).toLocaleDateString()}</p>
               </div>
               <div className={styles.cardFooter}>
-                <button
-                  className={styles.toggleBtn}
-                  onClick={() => toggleStatus(p.id, p.current_period_key, isPaid)}
-                >
-                  {isPaid ? 'Mark Unpaid' : 'Mark Paid'}
-                </button>
+                <div className={styles.actions}>
+                  {handled ? (
+                    <button
+                      className={styles.toggleBtn}
+                      onClick={() => markUnpaid(p.id, p.current_period_key)}
+                    >
+                      Mark Unpaid
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        className={styles.toggleBtn}
+                        onClick={() => markPaid(p.id, p.current_period_key)}
+                      >
+                        Mark Paid
+                      </button>
+                      <button
+                        className={styles.autopayBtn}
+                        onClick={() => markAutopay(p.id, p.current_period_key)}
+                      >
+                        Autopay
+                      </button>
+                    </>
+                  )}
+                </div>
                 <button
                   className={styles.deleteBtn}
                   onClick={() => confirm(`Delete "${p.name}"?`) && deletePayment(p.id)}

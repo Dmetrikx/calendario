@@ -213,6 +213,43 @@ func TestMarkPaid_ThenMarkUnpaid(t *testing.T) {
 	}
 }
 
+func TestMarkAutopay_ThenListReflectsAutopay(t *testing.T) {
+	repo := newFakeRepo()
+	svc := newTestService(repo, d("2026-07-15"))
+	created, err := svc.Create(context.Background(), "Visa", 5000, AmountTypeRecurring, "Credit Card", FrequencyMonthly, d("2026-01-15"), "")
+	if err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+
+	log, err := svc.MarkAutopay(context.Background(), created.ID, "2026-07", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if log.Status != StatusAutopay {
+		t.Errorf("Status = %q, want autopay", log.Status)
+	}
+	if log.AmountPaidCents == nil || *log.AmountPaidCents != 5000 {
+		t.Errorf("AmountPaidCents = %v, want 5000", log.AmountPaidCents)
+	}
+
+	list, err := svc.List(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if list[0].CurrentStatus != StatusAutopay {
+		t.Errorf("CurrentStatus = %q, want autopay", list[0].CurrentStatus)
+	}
+
+	// Autopay can be toggled back off.
+	if _, err := svc.MarkUnpaid(context.Background(), created.ID, "2026-07"); err != nil {
+		t.Fatalf("mark unpaid: %v", err)
+	}
+	list, _ = svc.List(context.Background())
+	if list[0].CurrentStatus != StatusUnpaid {
+		t.Errorf("CurrentStatus = %q, want unpaid after toggle off", list[0].CurrentStatus)
+	}
+}
+
 func TestMarkPaid_RejectsBogusPeriodKey(t *testing.T) {
 	repo := newFakeRepo()
 	svc := newTestService(repo, d("2026-07-15"))

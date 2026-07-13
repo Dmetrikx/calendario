@@ -48,6 +48,7 @@ func NewRouter(authHandler *api.AuthHandler, authSvc *auth.Service, paymentHandl
 
 					r.Get("/logs", paymentHandler.History)
 					r.Post("/logs/{periodKey}/paid", paymentHandler.MarkPaid)
+					r.Post("/logs/{periodKey}/autopay", paymentHandler.MarkAutopay)
 					r.Post("/logs/{periodKey}/unpaid", paymentHandler.MarkUnpaid)
 				})
 			})

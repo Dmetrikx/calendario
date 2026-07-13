@@ -29,6 +29,12 @@ export const paymentsApi = {
       amountPaidCents != null ? { amount_paid_cents: amountPaidCents } : undefined,
     ),
 
+  markAutopay: (id: string, periodKey: string, amountPaidCents?: number) =>
+    api.post<PaymentLog>(
+      `/payments/${id}/logs/${periodKey}/autopay`,
+      amountPaidCents != null ? { amount_paid_cents: amountPaidCents } : undefined,
+    ),
+
   markUnpaid: (id: string, periodKey: string) =>
     api.post<PaymentLog>(`/payments/${id}/logs/${periodKey}/unpaid`),
 

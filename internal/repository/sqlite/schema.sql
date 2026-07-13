@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS payment_logs (
     payment_id        TEXT NOT NULL REFERENCES payments(id) ON DELETE CASCADE,
     period_key        TEXT NOT NULL,
     due_date          DATE NOT NULL,
-    status            TEXT NOT NULL CHECK (status IN ('paid','unpaid')) DEFAULT 'unpaid',
+    status            TEXT NOT NULL CHECK (status IN ('paid','unpaid','autopay')) DEFAULT 'unpaid',
     amount_paid_cents INTEGER,
     paid_at           DATETIME,
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -11,7 +11,7 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-type Occurrence = { payment: PaymentWithStatus; status: 'paid' | 'unpaid' | 'scheduled' }
+type Occurrence = { payment: PaymentWithStatus; status: 'paid' | 'unpaid' | 'autopay' | 'scheduled' }
 
 interface Props {
   payments: PaymentWithStatus[]
@@ -121,6 +121,7 @@ export default function CalendarView({ payments }: Props) {
 
       <div className={styles.legend}>
         <span className={styles.legendItem}><span className={`${styles.dot} ${styles.event_paid}`} /> Paid</span>
+        <span className={styles.legendItem}><span className={`${styles.dot} ${styles.event_autopay}`} /> Autopay</span>
         <span className={styles.legendItem}><span className={`${styles.dot} ${styles.event_unpaid}`} /> Due (current period)</span>
         <span className={styles.legendItem}><span className={`${styles.dot} ${styles.event_scheduled}`} /> Scheduled</span>
       </div>

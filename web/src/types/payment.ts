@@ -1,6 +1,10 @@
 export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'annual'
 
-export type LogStatus = 'paid' | 'unpaid'
+// A period's status:
+//  - paid:    manually marked paid
+//  - unpaid:  not yet handled
+//  - autopay: handled automatically (on autopay) — counts as handled
+export type LogStatus = 'paid' | 'unpaid' | 'autopay'
 
 // How a payment's amount should be interpreted.
 //  - recurring: a fixed recurring amount

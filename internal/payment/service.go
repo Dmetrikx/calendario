@@ -172,6 +172,19 @@ func validatePayment(name string, amountCents int64, amountType AmountType, cate
 // MarkPaid upserts a "paid" log entry for the given period. periodKey must
 // correspond to a real occurrence of the payment's frequency.
 func (s *Service) MarkPaid(ctx context.Context, paymentID, periodKey string, amountPaidCents *int64) (*PaymentLog, error) {
+	return s.markHandled(ctx, paymentID, periodKey, StatusPaid, amountPaidCents)
+}
+
+// MarkAutopay upserts an "autopay" log entry for the given period — the period
+// is handled automatically rather than manually paid. periodKey must
+// correspond to a real occurrence of the payment's frequency.
+func (s *Service) MarkAutopay(ctx context.Context, paymentID, periodKey string, amountPaidCents *int64) (*PaymentLog, error) {
+	return s.markHandled(ctx, paymentID, periodKey, StatusAutopay, amountPaidCents)
+}
+
+// markHandled upserts a log entry for a "handled" status (paid or autopay),
+// recording the amount and a paid-at timestamp.
+func (s *Service) markHandled(ctx context.Context, paymentID, periodKey string, status LogStatus, amountPaidCents *int64) (*PaymentLog, error) {
 	p, err := s.repo.Get(ctx, paymentID)
 	if err != nil {
 		return nil, fmt.Errorf("get payment: %w", err)
@@ -190,13 +203,13 @@ func (s *Service) MarkPaid(ctx context.Context, paymentID, periodKey string, amo
 		PaymentID:       p.ID,
 		PeriodKey:       periodKey,
 		DueDate:         dueDate,
-		Status:          StatusPaid,
+		Status:          status,
 		AmountPaidCents: &amt,
 		PaidAt:          &now,
 		CreatedAt:       now,
 		UpdatedAt:       now,
 	}); err != nil {
-		return nil, fmt.Errorf("mark paid: %w", err)
+		return nil, fmt.Errorf("mark %s: %w", status, err)
 	}
 	saved, err := s.repo.GetLog(ctx, p.ID, periodKey)
 	if err != nil {

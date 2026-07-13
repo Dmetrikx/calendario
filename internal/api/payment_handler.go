@@ -134,6 +134,24 @@ func (h *PaymentHandler) MarkPaid(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, log)
 }
 
+// MarkAutopay handles POST /api/payments/{id}/logs/{periodKey}/autopay
+func (h *PaymentHandler) MarkAutopay(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	periodKey := chi.URLParam(r, "periodKey")
+
+	var body struct {
+		AmountPaidCents *int64 `json:"amount_paid_cents"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&body) // body is optional
+
+	log, err := h.svc.MarkAutopay(r.Context(), id, periodKey, body.AmountPaidCents)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, log)
+}
+
 // MarkUnpaid handles POST /api/payments/{id}/logs/{periodKey}/unpaid
 func (h *PaymentHandler) MarkUnpaid(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
