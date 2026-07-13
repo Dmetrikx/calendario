@@ -39,7 +39,7 @@ test-v: ## Run all Go tests (verbose)
 # ── Deployment ─────────────────────────────────────────────────────────────────
 
 deploy: ## Deploy to Fly.io (builds from local working directory)
-	fly deploy --app calendario
+	fly deploy --app calendario-gojo
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 
