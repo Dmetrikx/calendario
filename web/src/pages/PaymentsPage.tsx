@@ -1,11 +1,23 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePayments } from '@/hooks/usePayments'
 import PaymentForm from '@/components/payments/PaymentForm'
+import CalendarView from '@/components/payments/CalendarView'
 import { formatCents } from '@/lib/money'
 import styles from './PaymentsPage.module.css'
 
+type ViewMode = 'list' | 'calendar'
+
 export default function PaymentsPage() {
   const { payments, loading, error, createPayment, deletePayment, markPaid, markUnpaid } = usePayments()
+  const [view, setView] = useState<ViewMode>(
+    () => (localStorage.getItem('calendario:view') as ViewMode) || 'list'
+  )
+
+  const changeView = (next: ViewMode) => {
+    setView(next)
+    localStorage.setItem('calendario:view', next)
+  }
 
   const toggleStatus = (id: string, periodKey: string, isPaid: boolean) => {
     if (isPaid) {
@@ -28,13 +40,37 @@ export default function PaymentsPage() {
     <div>
       <div className={styles.header}>
         <h1 className={styles.title}>Payments</h1>
+        <div className={styles.viewToggle} role="tablist" aria-label="View mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'list'}
+            className={`${styles.viewBtn} ${view === 'list' ? styles.viewBtnActive : ''}`}
+            onClick={() => changeView('list')}
+          >
+            List
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === 'calendar'}
+            className={`${styles.viewBtn} ${view === 'calendar' ? styles.viewBtnActive : ''}`}
+            onClick={() => changeView('calendar')}
+          >
+            Calendar
+          </button>
+        </div>
       </div>
 
-      <PaymentForm submitLabel="Add Payment" onSubmit={createPayment} />
+      {view === 'list' && <PaymentForm submitLabel="Add Payment" onSubmit={createPayment} />}
 
       {error && <p className={styles.error}>{error}</p>}
       {loading && <p className={styles.muted}>Loading…</p>}
 
+      {view === 'calendar' ? (
+        !loading && <CalendarView payments={payments} />
+      ) : (
+      <>
       {!loading && payments.length === 0 && (
         <p className={styles.muted}>No recurring payments yet. Add one above.</p>
       )}
@@ -81,6 +117,8 @@ export default function PaymentsPage() {
           )
         })}
       </div>
+      </>
+      )}
     </div>
   )
 }
